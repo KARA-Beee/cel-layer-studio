@@ -1,8 +1,37 @@
-# セルレイヤー式｜一枚の絵から動く教材と雑学ショートを作る
+# Cel Layer Studio
 
-画像生成で用意した原画を背景、生き物、光、文字などに分け、コードで動きと重ね順を決める映像制作の実験記録です。動画生成AIを使わず、同じ絵や音声で演出を変えて比較できます。
+一枚の原画を背景、主役、脇役、光、文字に分けて動かす、セルレイヤー式の映像制作実験です。動画生成AIを使わず、PythonとFFmpegで縦型ショートを書き出します。
 
-![マリンスノーの導入、粒の立体図、二つの粒の追跡、海底への到着](docs/frames.png)
+**初めての方は [第5.1稿の作り方と別題材への応用](docs/production.md) へ。** [36発話の編集表](assets/score.tsv) と [制作記録](docs/research.md) で、どの言葉にどんな動きを合わせたか追えます。
+
+[![第5.1稿の36発話を左上から順に表示](docs/v51.jpg)](docs/v51.jpg)
+
+## 第5.1稿を再現する
+
+日本語版Windows、Python 3.11以降を想定。リポジトリ直下でPowerShellを使います。まず次のコマンドで台本の検査と全36発話のプレビューができます。
+
+~~~powershell
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+& $py score.py
+& $py produce.py preview
+~~~
+
+出力は build/v51/preview.jpg。音声や外部サービスは不要です。動画にはFFmpegと日本語音声 Microsoft Sayaka を使います。必要なフォントとFFmpegの要件は下記も参照してください。
+
+~~~powershell
+powershell.exe -NoProfile -File scripts/voice.ps1 v51
+& $py mix51.py
+& $py produce.py clip
+& $py produce.py render
+~~~
+
+- **build/v51/snow51.mp4** が本編。1080×1920、30fps、映像2,128フレーム、音声込み約71秒。clip.mp4 は先頭532フレームの確認用です。
+- subtitles.srt は全文字幕、voice.wav は声のみ、mix.wav は音楽と効果音を含みます。画面には編集表の短い強調字幕を焼き込みます。
+- 既定の並列数は1。メモリに余裕があれば render --jobs 4 で4区間を同時に処理できます。FFmpegは concat、setts、loudnorm、libx264、AAC が使えるビルドを用意します。
+- 同名の生成物は再出力で更新されます。新しい題材は別の作業コピーで作り、残す動画は build の外へ退避してください。番号付きの音声が残る場合は音声生成が停止します。
+- [別題材のモード](docs/production.md#別題材の画像を動かす) では、背景と透過セルをJSONで指定できます。原稿と素材の制作は手動です。外部AIスキルやAPIキーは不要です。
 
 ## 作例『深海に降る、白い雪。』
 
@@ -11,13 +40,15 @@
 | [第1稿](docs/v1.jpg) | 15秒 | 魚群とクラゲ、浮遊物、拡大図で一粒の正体を説明 |
 | [第2稿](docs/v2.jpg) | 15秒 | 同じ音声に、探査艇、捕食、回転ソナー、タコ探しを重ねる |
 | [第3稿](docs/v3.jpg) | 約71秒 | 18カット。3Dの模式図と動く字幕を加え、二粒の行き先を追う |
+| [第4稿](docs/v4.jpg) | 約71秒 | 第3稿と同じ語りに観察窓、旅程、捕食と着底の反応を追加 |
+| 第5稿 → [第5.1稿](docs/v51.jpg) | 約71秒 | 583文字・36発話。絵と声のタイミングを固定して読みを修正 |
 
 各リンクは絵コンテ形式のプレビューです。リポジトリには描画コード、AI生成の美術素材、読み上げ台本が入っています。音声と完成動画は手元で作れます。
 
 - [制作手順と演出の判断](docs/method.md) — ウェビナーから縦型ショートへの展開、レイヤー分解、視線、字幕、3D
 - [次の一本を設計するテンプレート](docs/storyboard.md) — カットごとの秒数、主役と脇の芝居、検証項目
 
-## 最初の一枚を出す
+## 第1〜4稿を再現する
 
 日本語版WindowsのPowerShellで、リポジトリ直下から実行します。Python 3.11以降を想定。プレビューに音声、APIキー、FFmpegは不要です。
 
@@ -50,6 +81,13 @@ powershell.exe -NoProfile -File scripts/voice.ps1 long
 .\.venv\Scripts\python.exe render.py v3 render
 ~~~
 
+第4稿は第3稿と同じ音声を使います。上記の mix の後に次を実行します。
+
+~~~powershell
+.\.venv\Scripts\python.exe render.py v4 preview
+.\.venv\Scripts\python.exe render.py v4 render
+~~~
+
 ### 第1稿と第2稿を同じ条件で比べる
 
 ~~~powershell
@@ -61,7 +99,7 @@ powershell.exe -NoProfile -File scripts/voice.ps1 short
 
 ### 出力先
 
-- build/v1.mp4、v2.mp4、v3.mp4 は縦1080×1920、30fps。短尺テストには -clip、無音版には -silent が付きます。
+- build/v1.mp4、v2.mp4、v3.mp4、v4.mp4 は縦1080×1920、30fps。短尺テストには -clip、無音版には -silent が付きます。
 - build/short は第1稿と第2稿共通の音声、build/long は第3稿の音声、cuts.npy、subtitles.srt を保存します。
 - build/ はGit管理外です。mix と render は同名出力を更新します。残す版は実行前に別名で保存してください。
 
@@ -69,10 +107,10 @@ powershell.exe -NoProfile -File scripts/voice.ps1 short
 
 音声生成スクリプトは番号付きWAVが残っている場合に停止します。録り直す前に既存ファイルを退避してください。自前音声を使う場合は voice.ps1 を省略し、22,050Hz、16bit PCM、モノラルのWAVを0.wavから順に置いて mix から実行します。現在の作例では仮音声用に読み上げ速度と音高を調整しています。別の声を使うときは mix.py の再生レートも確認してください。
 
-短編は4行・15秒固定、長編は18行・音声連動です。長編の各カット内にも秒単位の演出があるため、尺を大きく変えたら再確認してください。画面の強調字幕は scenes.py の words、読み上げは assets/long.txt で別々に編集します。
+短編は4行・15秒固定、第3〜4稿は18行・音声連動です。長編の各カット内にも秒単位の演出があるため、尺を大きく変えたら再確認してください。画面の強調字幕は scenes.py の words、読み上げは assets/long.txt で別々に編集します。
 
 ## 公開範囲と出典
 
-このリポジトリはマリンスノーの3稿を動かす作例です。講師キャラクターの制作は技法のみ記録しました。個人のAPIキー、社内素材、有料の音声データは含みません。公開・配布前に利用する画像、フォント、音声の条件を確認してください。
+このリポジトリはマリンスノーの第1〜4稿と第5.1稿を動かす作例です。講師キャラクターの制作は技法のみ記録しました。個人のAPIキー、社内素材、有料の音声データは含みません。公開・配布前に利用する画像、フォント、音声の条件を確認してください。
 
 科学解説の参考資料は [NOAA Ocean Service — What is marine snow?](https://oceanservice.noaa.gov/facts/marinesnow.html) です。画面内の生物、粒の大きさや動き、回転図は説明のための演出です。計測器風の表示は実測値を表しません。

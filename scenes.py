@@ -927,7 +927,7 @@ def cluster(u, t):
     pill(512, 303, "３Ｄ模式図　｜　回転 " + str(round(u * 360)) + "°", 31)
 
 
-def long_scene(frame):
+def long_scene(frame,fast=False):
     global im, d
     t = frame / 30
     i = min(17, int(np.searchsorted(cuts, t, side="right")) - 1)
@@ -1078,7 +1078,7 @@ def long_scene(frame):
         for k in [0, 1]:
             x = 510 + (2 * k - 1) * (112 + 100 * q)
             y = Y + sin(t * 3 + k) * 19
-            if not k and i == 12 and p > 0.68:
+            if not k and i == 12 and p > (0.48 if fast else 0.68):
                 continue
             grain(x, y, 110, t + 4 * k)
             ring(x, y, 95, t, gold if k else cyan)
@@ -1086,10 +1086,10 @@ def long_scene(frame):
         x = (
             -145 + 282 * smooth((u - 0.5) * 2)
             if i == 11
-            else 137 + 275 * smooth(p / 0.77) + 802 * smooth((p - 1.42) / 2)
+            else 137 + 275 * smooth(p / (0.53 if fast else 0.77)) + 802 * smooth((p - 1.42) / 2)
         )
         draw(8, x, 843 - 99 * sin(t * 2), 335, 9 * sin(t * 3), 1, True)
-        if i == 12 and p > 0.66:
+        if i == 12 and p > (0.46 if fast else 0.66):
             label(
                 "ぱくっ！",
                 75,
@@ -1119,16 +1119,16 @@ def long_scene(frame):
     elif i >= 14:
         land = cuts[14]
         delta = t - land
-        y = 755 + 452 * smooth(delta / 2.6)
-        x = 532 + 39 * sin(min(delta, 2.6) * 2)
+        y = 755 + 452 * smooth(delta / (2.12 if fast else 2.6))
+        x = 532 + 39 * sin(min(delta, 2.12 if fast else 2.6) * 2)
         if i == 14:
             grain(x, y, 86, t)
             ring(x, y, 78, t, gold)
             pill(x, y - 143, "Ｂ", 31, gold)
-            if p > 2.5:
+            if p > (2.12 if fast else 2.5):
                 for k in range(17):
                     a = k * pi / 17
-                    r = (p - 2.5) * 260
+                    r = (p - (2.12 if fast else 2.5)) * 260
                     xx = x + r * cos(a)
                     yy = y - r * sin(a) * 0.4
                     d.ellipse((xx, yy, xx + 6, yy + 6), gold)

@@ -11,14 +11,18 @@ import scenes
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("edition", choices=["v1", "v2", "v3"])
+    parser.add_argument("edition", choices=["v1", "v2", "v3", "v4"])
     parser.add_argument("action", choices=["preview", "mix", "render"])
     parser.add_argument(
         "--silent", action="store_true", help="Render a video without an audio stream"
     )
     parser.add_argument("--seconds", type=float, help="Render just the first N seconds")
     args = parser.parse_args()
-    long = args.edition == "v3"
+    long = args.edition in ("v3", "v4")
+    if args.edition == "v4":
+        import dense
+
+        dense.use_v4()
     folder = Path("build") / ("long" if long else "short")
     folder.mkdir(parents=True, exist_ok=True)
     if args.action == "mix":
