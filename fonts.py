@@ -53,9 +53,13 @@ def face(path):
 
 
 def resolve(role, explicit=None):
-    override = explicit or os.getenv("CEL_FONT_PATH")
-    directory = os.getenv("CEL_FONT_DIR")
-    locations = roots()
+    return _resolve(role, explicit, os.getenv("CEL_FONT_PATH"), os.getenv("CEL_FONT_DIR"), roots)
+
+
+@lru_cache(256)
+def _resolve(role, explicit, override, directory, search_roots):
+    override = explicit or override
+    locations = search_roots()
     candidates = []
     if override and role != LATIN:
         candidates.append(Path(override))
@@ -85,7 +89,7 @@ def resolve(role, explicit=None):
                      "Specify a Japanese font with --font FILE or CEL_FONT_PATH.")
 
 
-@lru_cache(80)
+@lru_cache(256)
 def font_for(role, size):
     path, index = resolve(role)
     return ImageFont.truetype(str(path), size, index=index)

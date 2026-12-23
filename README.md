@@ -6,6 +6,20 @@
 
 [![第5.1稿の36発話を左上から順に表示](docs/v51.jpg)](docs/v51.jpg)
 
+## Phase 2 を8秒の作例で試す
+
+[二人の掛け合い](templates/two_char_short/) と [図解ショート](templates/explainer_short/) は、各4発話の台本と透過PNG付きです。下記の環境を準備したら、リポジトリ直下で実行してください。各コマンドは build/v51/preview.jpg を上書きします。
+
+~~~sh
+python3 produce.py preview --cells templates/two_char_short/layout.json --score templates/two_char_short/score.tsv
+python3 produce.py preview --cells templates/explainer_short/layout.json --score templates/explainer_short/score.tsv
+python3 produce.py preview --caption-style science_card
+~~~
+
+- layout.json の camera でパン、ズーム、回転の始点・終点、速度変化、動く区間を指定できます。セルの depth と背景の bg_depth で視差を付け、ロゴは fixed、背景は bg_fixed で画面に固定できます。
+- 海の演出と --cells の両方で --caption-style に default（従来通り）、manga_pop、science_card、editorial_band、impact_center を指定できます。ショットごとの caption_style が優先されます。
+- 背景、セルの変形、星、フォント、字幕をプロセス内で再利用します。画像素材のキャッシュは Python から cells.clear_cache() で消せます。[設定例と調整方法](docs/production.md#phase-2-のカメラと字幕)を参照してください。
+
 ## 第5.1稿を再現する
 
 日本語版Windows、Python 3.11以降を想定。リポジトリ直下でPowerShellを使います。まず次のコマンドで台本の検査と全36発話のプレビューができます。

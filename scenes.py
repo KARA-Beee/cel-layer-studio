@@ -183,7 +183,7 @@ def draw(i, x, y, w, angle=0, f=1, flip=False, beat=0):
     im.paste(a, (round(x - a.width / 2), round(y - a.height / 2)), a)
 
 
-@functools.lru_cache(64)
+@functools.lru_cache(256)
 def font(n, lat):
     return font_for(("arialbd.ttf" if lat else "meiryob.ttc"), n)
 

@@ -8,6 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from captions import CAPTION_STYLES
 from fonts import resolve
 from score import DEFAULT, load
 from timing import clock, frame_count, rate, segments, source_frame
@@ -18,6 +19,7 @@ def arguments():
     parser.add_argument("action", choices=["preview", "render", "clip", "part"])
     parser.add_argument("--jobs", choices=range(1, 5), type=int, default=1)
     parser.add_argument("--part", type=int)
+    parser.add_argument("--caption-style", default="default", choices=CAPTION_STYLES)
     parser.add_argument("--cells", type=Path)
     parser.add_argument("--score", type=Path, default=DEFAULT)
     parser.add_argument("--font", type=Path)
@@ -74,13 +76,14 @@ def main():
     if args.cells:
         from cells import renderer
 
-        frame = renderer(args.cells)
+        frame = renderer(args.cells, args.caption_style)
     else:
         import dense
 
         if len(rows) != 2 * len(dense.notes):
             parser.error(f"Marine Snow requires {2 * len(dense.notes)} cues. "
                          "Use --cells layout.json with one shot per cue.")
+        dense.set_caption_style(args.caption_style)
         frame = dense.frame
     if args.action == "preview":
         preview(frame, beats, out / "preview.jpg")
@@ -128,7 +131,7 @@ def main():
         sp.run(ff + ["-i", sound, "-map", "0:a:0", "-af", filters, "-ar", "48000",
                      "-c:a", "aac", "-b:a", "192k"] + limit + [master], check=True)
 
-    extra = ["--score", args.score, "--fps", str(fps), "--seconds", str(float(total / fps))]
+    extra = ["--caption-style", args.caption_style, "--score", args.score, "--fps", str(fps), "--seconds", str(float(total / fps))]
     if args.cells:
         extra += ["--cells", args.cells]
 

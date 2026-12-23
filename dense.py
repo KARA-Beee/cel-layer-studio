@@ -319,6 +319,8 @@ def action(i, t):
 
 
 s.header = action
+star103 = s.star.resize((103, 103))
+star105 = s.star.resize((105, 105))
 original = s.captions
 
 
@@ -371,7 +373,7 @@ def typebeat(i, p, u, top=None):
                 maxw=838,
             )
         s.over(
-            s.star.resize((103, 103)),
+            star103,
             510 + w,
             y + 201,
             1 - smooth((dt - wait - 0.21) / 0.36),
@@ -381,6 +383,14 @@ def typebeat(i, p, u, top=None):
 
 
 s.captions = typebeat
+
+
+def set_caption_style(style):
+    from captions import draw_caption, validate_style
+    from functools import partial
+
+    validate_style(style)
+    s.captions = typebeat if style == "default" else partial(draw_caption, style)
 
 
 def frame(j):
@@ -404,7 +414,7 @@ def v4_title(i, p, u):
                 (*gold, int(210 * (1 - k / 12) * (1 - smooth((q - 0.75) / 0.4)))),
                 6,
             )
-        s.over(s.star.resize((105, 105)), x, y, 1 - smooth((q - 0.7) / 0.45))
+        s.over(star105, x, y, 1 - smooth((q - 0.7) / 0.45))
 
 
 def use_v4():

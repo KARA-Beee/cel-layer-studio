@@ -109,3 +109,57 @@ ffmpeg -v error -xerror -i build/v51/snow51.mp4 -f null -
 ~~~
 
 映像は2,128フレーム、70.933秒。音声込みの作例は71秒。エラーが出たら該当区間を確認する。使用するランタイム、フォントや音声のバージョンで結果は変わり得る。
+
+## Phase 2 のカメラと字幕
+
+[ロボットの掛け合い](../templates/two_char_short/) と [多角形の解説](../templates/explainer_short/) は各4発話、合計8秒。フォルダごと複製し、score.tsv の台詞と layers 内の画像を差し替える。次の例はリポジトリ直下で実行する。
+
+~~~sh
+python3 score.py templates/explainer_short/score.tsv
+python3 produce.py preview --cells templates/explainer_short/layout.json --score templates/explainer_short/score.tsv
+python3 produce.py render --cells templates/two_char_short/layout.json --score templates/two_char_short/score.tsv --fps 60 --silent
+~~~
+
+### ショットの書き方
+
+次は two_char_short の素材を使った1発話分。layout.json の配列の中に置く。
+
+~~~json
+{
+  "bg": "layers/back.png",
+  "bg_depth": 0.25,
+  "camera": {
+    "from": [540, 960, 1.08],
+    "to": {"x": 460, "y": 850, "zoom": 1.4, "angle": 3},
+    "ease": "ease_in_out",
+    "span": [0.1, 0.85]
+  },
+  "layers": [
+    {"file": "layers/red.png", "depth": 1,
+     "from": [440, 800, 365, -4, 1], "to": [460, 790, 365, 4, 1]},
+    {"file": "layers/badge.png", "fixed": true,
+     "from": [205, 208, 212, 0, 1], "to": [205, 208, 212, 0, 1]}
+  ],
+  "caption_style": "manga_pop"
+}
+~~~
+
+- カメラの x、y は画面中央に映す原画上の点。配列は [x, y, zoom, angle] の先頭2〜4個、オブジェクトは任意の項目を指定できる。省略値は順に 540、960、1、0。角度は度単位で反時計回りが正。数値は有限、倍率は 0.1〜8。静止画角には `"camera": {"zoom": 1.2}` または from だけを使う。camera を省略するか null にすると従来の配置になる。
+- span は発話の長さを1とした開始・終了位置で、0 ≤ 開始 < 終了 ≤ 1。既定は [0, 1]。例では最初の10%と最後の15%はカメラが止まる。ease は両端で緩やかな ease_in_out が既定。一定速の linear、加速する ease_in、減速する ease_out も選べる。
+- depth はカメラの移動量、等倍からの倍率差、回転角に掛ける係数。既定の1で主役を置き、遠景を0.3にすると奥行きが出る。fixed を true にすると画面上でセル自身の動きだけが残る。背景の bg_depth も既定は1。bg_fixed が true なら0と同じ。実効倍率の下限は0.05で、変換後のセル幅は1〜4320ピクセル。背景は1080×1920に合わせてから変換する。パンや回転で黒い縁が見えたら、倍率を上げるか背景を固定する。
+
+### 字幕とキャッシュ
+
+海の専用演出と --cells のどちらでも `--caption-style` を指定できる。ショットの caption_style が優先されるため、テンプレート全体を一括変更するときは各ショットの指定を外す。top を true にすると字幕が上に移る。
+
+| スタイル | 見せ方 |
+|---|---|
+| default | 従来の出現タイミングと星の演出 |
+| manga_pop | 縁取り、影、跳ねる強調語と斜線 |
+| science_card | 半透明の紺色カードに見出しと答え |
+| editorial_band | 左の細い縦線と明朝体の強調語が帯とともに登場 |
+| impact_center | 中央の暗い帯に大きな決め台詞。top で中央より上に移動 |
+
+追加の4種類はフォントの描画範囲を測って横幅に合わせる。長文ほど小さくなるため、強調語は8文字以内を目安にする。
+
+各ワーカーは読み込み画像64件、背景32件、リサイズと回転・透明度処理を各128件まで再利用する。星、フォント探索、フォント、字幕の文字画像も再利用する。高解像度の素材や並列数が多いとメモリ消費が増える。Python 内で素材を同じパスに上書きしたときや初回処理の計測前は `cells.clear_cache()` で背景とセルの画像キャッシュを消す。CLI の再実行時は自動で新しいプロセスになる。
