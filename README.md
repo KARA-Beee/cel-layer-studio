@@ -33,6 +33,21 @@ powershell.exe -NoProfile -File scripts/voice.ps1 v51
 - 同名の生成物は再出力で更新されます。新しい題材は別の作業コピーで作り、残す動画は build の外へ退避してください。番号付きの音声が残る場合は音声生成が停止します。
 - [別題材のモード](docs/production.md#別題材の画像を動かす) では、背景と透過セルをJSONで指定できます。原稿と素材の制作は手動です。外部AIスキルやAPIキーは不要です。
 
+## Linux・共用PCで試す
+
+NumPy と Pillow が使える Python 3.11 以降を用意し、動画用に FFmpeg を PATH に通します。構築済みの venv を使う場合は `python3` を `.venv/bin/python` に読み替えてください。
+
+~~~bash
+python3 score.py
+python3 produce.py preview
+python3 produce.py render --fps 60 --seconds 3 --bgm-only
+~~~
+
+最後の例は `build/v51/snow51-bgm-sample.mp4` を作ります。声を使わない場合は BGM と打音の `--bgm-only`、外部音声の `--audio narration.wav`、音声トラックを省く `--silent` から一つ選べます。
+
+- produce.py と render.py の `--fps` は既定30で、小数も指定できます。Linux では Noto Sans / Serif CJK JP を優先します。日本語フォントの指定は `--font FILE`、環境変数 `CEL_FONT_PATH`（ファイル）、`CEL_FONT_DIR`（従来名のフォルダ）、OS標準の順です。
+- 任意の尺・発話数には `python3 produce.py preview --score story.tsv --cells layout.json` を使います。1発話につき1ショットを用意します。[別題材の手順](docs/production.md#別題材の画像を動かす)も参照してください。
+
 ## 作例『深海に降る、白い雪。』
 
 | 版 | 尺 | 見比べるポイント |
@@ -60,7 +75,7 @@ python -m venv .venv
 
 生成先は [build](#出力先) 内の **v3.jpg** です。まずはプレビューで文字の重なりや構図を確認してください。
 
-描画には Windows の Meiryo Bold、游明朝 Demibold、游ゴシック Bold、BIZ UDゴシック Bold、Arial Bold を使います。フォントファイルは同梱していません。フォントの場所は環境変数 CEL_FONT_DIR で指定できます。必要なファイル名は scenes.py の font、title、letters を参照してください。
+描画には Windows の Meiryo Bold、游明朝 Demibold、游ゴシック Bold、BIZ UDゴシック Bold、Arial Bold を使います。フォントファイルは同梱していません。フォントの場所は環境変数 CEL_FONT_DIR で指定できます。必要なファイル名は fonts.py の ROLES を参照してください。
 
 ## 動画を書き出す
 

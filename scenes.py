@@ -1,14 +1,14 @@
 from PIL import (
     Image as I,
     ImageDraw as D,
-    ImageFont as F,
     ImageChops as C,
 )
 import numpy as np, random
 from math import pi, cos, sin, radians, ceil
-import functools, os
+import functools
+from fonts import font_for
 
-FONT = os.environ.get("CEL_FONT_DIR", "C:/Windows/Fonts") + "/"
+
 random.seed(50)
 W, H = 1080, 1920
 s = I.open("assets/sprites.png").convert("RGB")
@@ -126,7 +126,7 @@ def jelly(x, y, w, t, f):
 
 
 def title(v, y, size, alpha=1, gold=False, latin=False):
-    font = F.truetype(FONT + ("arialbd.ttf" if latin else "yumindb.ttf"), size)
+    font = font_for(("arialbd.ttf" if latin else "yumindb.ttf"), size)
     a = I.new("RGBA", (1080, size * 2 + 40))
     d = D.Draw(a)
     d.text(
@@ -185,7 +185,7 @@ def draw(i, x, y, w, angle=0, f=1, flip=False, beat=0):
 
 @functools.lru_cache(64)
 def font(n, lat):
-    return F.truetype(FONT + ("arialbd.ttf" if lat else "meiryob.ttc"), n)
+    return font_for(("arialbd.ttf" if lat else "meiryob.ttc"), n)
 
 
 def txt(x, y, v, n, col=white, lat=False, anchor="mm", stroke=3):
@@ -650,8 +650,8 @@ words = [
 
 @functools.lru_cache(140)
 def letters(v, n, kind, color):
-    ft = F.truetype(
-        FONT + ["meiryob.ttc", "yumindb.ttf", "BIZ-UDGothicB.ttc", "YuGothB.ttc"][kind],
+    ft = font_for(
+        ["meiryob.ttc", "yumindb.ttf", "BIZ-UDGothicB.ttc", "YuGothB.ttc"][kind],
         n,
     )
     w = ceil(ft.getlength(v)) + 48
@@ -930,7 +930,7 @@ def cluster(u, t):
 def long_scene(frame,fast=False):
     global im, d
     t = frame / 30
-    i = min(17, int(np.searchsorted(cuts, t, side="right")) - 1)
+    i = min(len(cuts) - 2, int(np.searchsorted(cuts, t, side="right")) - 1)
     p = t - cuts[i]
     u = p / (cuts[i + 1] - cuts[i])
     if i >= 14:

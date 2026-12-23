@@ -30,10 +30,10 @@
 | 23〜30 | 分岐と回収 | Ａを捕食、Ｂは着底 | どちらがどうなったかを画面に残す |
 | 31〜36 | その先と結末 | 食べ方、分解、命をつなぐ雪 | 問いに答え、最初の絵を別の意味で見せる |
 
-- start と end は30fpsの開始フレームと終了境界。end のフレームは次の発話。先頭0、末尾2128。隣同士で境界を共有し、各行24フレーム以上にする。例えば173〜224は51フレーム、1.7秒。
+- start と end は30fpsの開始フレームと終了境界。end のフレームは次の発話。先頭0、末尾は作例で2128。隣同士で境界を共有し、各行24フレーム以上にする。例えば173〜224は51フレーム、1.7秒。
 - text は全文字幕。reading は音声専用。「誰かのお腹？」を「だれかのおなか？」にする。数詞、固有名詞、助数詞、「先生方」なども声で確認する。
 - lead と hit は画面の上下二段。上で予告し、下に動詞や数値を置く。目安は各8文字以内。全文を追いたい人にはSRTを渡す。
-- 36行、2,128フレームはこの版の固定仕様。別の尺にする場合は score.py の検査、mix51.py の総サンプル数・音楽、produce.py の分割、cells.py の行数、字幕や効果の発話番号を一緒に見直す。
+- 別題材では1発話以上で任意の尺にできる。奇数なら最後の1発話だけで1場面。海の専用演出は36発話用。
 
 ## 3　声で編集点を決める
 
@@ -79,6 +79,21 @@ score.py は文字数と毎分の文字数を出し、秒間11文字超や長い
 & $py produce.py clip --cells assets/layout.json
 & $py produce.py render --cells assets/layout.json --jobs 2
 ~~~
+
+### Linux・共用PCで別の台本を使う
+
+NumPy、Pillow、FFmpeg を用意する。構築済みの venv では python3 の代わりに `.venv/bin/python` を使う。Noto Sans / Serif CJK JP を自動で探す。日本語の全書体を指定する場合は `--font FILE` または環境変数 `CEL_FONT_PATH` を使う。コマンドの指定が優先される。
+
+~~~bash
+python3 score.py story.tsv --fps 60
+python3 produce.py preview --score story.tsv --cells layout.json
+python3 produce.py render --score story.tsv --cells layout.json --fps 60 --bgm-only
+~~~
+
+- JSON の要素数は台本の発話数と合わせる。プレビューは最大6列。動画は約18秒ごとに分割して連結する。clip は先頭1/4（端数切り上げ）。`--seconds 3` で冒頭3秒までに制限できる。
+- `--fps` は出力用で既定30。60や29.97でも編集表は30fps基準のまま。音声の尺も変わらない。
+- `--bgm-only` は bgm.wav を生成する。代わりに `--audio narration.wav` で外部音声を映像尺に切り詰めるか無音で補い、`--silent` で音声を省ける。3つは併用不可。snow51 / clip に順に -bgm、-audio、-silent が付き、秒数指定時はさらに -sample が付く。台本やfpsだけを変えると同名の出力を更新する。
+- 番号付き音声は0から発話数分を用意し、`python3 mix51.py --score story.tsv` で mix.wav を作る。voice.ps1 v51 は従来どおり assets/score.tsv を読む。伴奏だけを先に聴くには mix51.py に `--bgm-only` を付ける。
 
 ## 5　完成判定
 
