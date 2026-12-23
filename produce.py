@@ -21,6 +21,8 @@ def arguments():
     parser.add_argument("--part", type=int)
     parser.add_argument("--caption-style", default="default", choices=CAPTION_STYLES)
     parser.add_argument("--cells", type=Path)
+    parser.add_argument("--overlay-render", action="store_true")
+    parser.add_argument("--overlay-dir", type=Path)
     parser.add_argument("--score", type=Path, default=DEFAULT)
     parser.add_argument("--font", type=Path)
     parser.add_argument("--fps", type=rate, default=30)
@@ -52,6 +54,8 @@ def preview(frame, beats, path):
 def main():
     parser = arguments()
     args = parser.parse_args()
+    if args.overlay_render and not args.cells:
+        parser.error("--overlay-render requires --cells")
     fps = args.fps
     scale, ticks = clock(fps)
     beats, rows = load(args.score)
@@ -76,7 +80,11 @@ def main():
     if args.cells:
         from cells import renderer
 
-        frame = renderer(args.cells, args.caption_style)
+        if args.overlay_render:
+            from overlays import render_layout_overlays
+            args.overlay_dir = args.overlay_dir or out / "overlays"
+            render_layout_overlays(args.cells, args.score, fps, args.overlay_dir)
+        frame = renderer(args.cells, args.caption_style, overlay_dir=args.overlay_dir)
     else:
         import dense
 
@@ -134,6 +142,8 @@ def main():
     extra = ["--caption-style", args.caption_style, "--score", args.score, "--fps", str(fps), "--seconds", str(float(total / fps))]
     if args.cells:
         extra += ["--cells", args.cells]
+        if args.overlay_dir:
+            extra += ["--overlay-dir", args.overlay_dir]
 
     def part(i):
         sp.run([sys.executable, __file__, "part", "--part", str(i)] + extra, check=True)

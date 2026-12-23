@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  background: transparent;
+  font: 900 112px/1.4 "Noto Sans CJK JP", "Meiryo", "Yu Gothic", sans-serif;
+  color: #fff;
+}
+main {
+  position: absolute;
+  left: 50%;
+  bottom: 300px;
+  transform: translateX(-50%);
+  width: max-content;
+  white-space: nowrap;
+  text-align: center;
+  --ink: #131c36;
+}
+main.top { top: 212px; bottom: auto; }
+#lead {
+  width: max-content;
+  margin: 0 auto 20px;
+  padding: 6px 32px 10px;
+  border-radius: 80px;
+  font-size: 52px;
+  color: var(--ink);
+  background: var(--accent);
+  box-shadow: 0 7px var(--ink);
+}
+#lead:empty { display: none; }
+#hit { display: inline-block; }
+.anime_kinetic #hit {
+  -webkit-text-stroke: .115em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 .09em var(--ink);
+}
+.rough_highlight, .torph_morph {
+  padding: 30px 52px 42px;
+  border-radius: 32px;
+  box-shadow: 0 12px 24px #11182d38;
+}
+.rough_highlight { background: #fffdf4; color: var(--ink); }
+.rough_highlight #lead {
+  background: transparent;
+  box-shadow: none;
+  margin-bottom: 0;
+  color: #465579;
+}
+.rough_highlight #hit { position: relative; z-index: 1; }
+.torph_morph { background: var(--ink); border-bottom: 12px solid var(--accent); }

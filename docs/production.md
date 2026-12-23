@@ -163,3 +163,53 @@ python3 produce.py render --cells templates/two_char_short/layout.json --score t
 追加の4種類はフォントの描画範囲を測って横幅に合わせる。長文ほど小さくなるため、強調語は8文字以内を目安にする。
 
 各ワーカーは読み込み画像64件、背景32件、リサイズと回転・透明度処理を各128件まで再利用する。星、フォント探索、フォント、字幕の文字画像も再利用する。高解像度の素材や並列数が多いとメモリ消費が増える。Python 内で素材を同じパスに上書きしたときや初回処理の計測前は `cells.clear_cache()` で背景とセルの画像キャッシュを消す。CLI の再実行時は自動で新しいプロセスになる。
+
+## Phase 3 のアニメーション字幕
+
+[作例](../templates/overlay_short/) は、台本の lead と hit を使って各発話の字幕を作る。時刻は台本の30 fpsを基準とし、60 fps 出力なら2秒で120枚の 1080×1920 透過 PNG になる。
+
+### 準備
+
+Linux では Chrome または Chromium と Noto Sans CJK JP を用意する。Windows では標準のインストール先にある Edge と Chrome を自動検出する。別の場所にある場合は、Linux のシェルで `export CEL_BROWSER_PATH="$(command -v chromium)"`、PowerShell で `$env:CEL_BROWSER_PATH = (Get-Command msedge.exe).Source` のように指定する。PATH にない場合は実行ファイルのフルパスを設定する。Windows では以下の python3 を python に読み替えてもよい。
+
+~~~sh
+python3 verify_vendor.py
+python3 overlays.py render --preset anime_kinetic --lead "三角形の辺は" --hit "三本" --fps 60 --seconds 2 --out build/test-text --top
+python3 overlays.py batch --layout templates/overlay_short/layout.json --score templates/overlay_short/score.tsv --fps 60 --out build/overlays
+python3 produce.py render --silent --cells templates/overlay_short/layout.json --score templates/overlay_short/score.tsv --fps 60 --overlay-dir build/overlays
+~~~
+
+batch は対象の発話ごとに `shot_00/frame_000000.png` からの連番と、出力先直下の `overlays_manifest.json` を作る。専用の出力先を使う。再生成時には同名の連番を上書きし、余った末尾のフレームを消す。台本、字幕設定、フォント、fps を変えたら再生成する。
+
+一括生成する場合は最後のコマンドに `--overlay-render` を追加する。分割処理の前に一度だけ生成する。`--overlay-dir` を省くと保存先は `build/v51/overlays` になる。両方の指定を省くと preset のある発話にも従来の字幕が付く。
+
+### layout.json の指定
+
+各ショットに次のような項目を追加する。
+
+~~~json
+"overlay": {
+  "preset": "rough_highlight",
+  "annotation_type": "circle",
+  "accent": "#FF7858",
+  "top": true,
+  "span": [0.1, 0.9],
+  "opacity": 0.95,
+  "suppress_caption": true
+}
+~~~
+
+- `anime_kinetic` は lead を丸いバッジに入れ、hit を一文字ずつ表示する。
+- `rough_highlight` は highlight、underline、circle、box から選べる。単体生成では `--annotation-type underline --accent "#FFD54F"` のように指定する。
+- `torph_morph` は lead から hit に変形する。開始位置は字幕区間に対する割合 `morph_at`（既定 0.35）。`from_text` と `to_text` で両端の文言を変更できる。
+- `top` の既定値はショット側の設定。ブラウザー用の `font_family` は CSS のフォント名で指定する。既定の優先順は Noto Sans CJK JP、Meiryo、Yu Gothic、sans-serif。Pillow 用の --font とは別に設定する。
+- `span` は発話の長さに対する開始と終了の割合（開始を含み終了を含まない）。既定は全区間。透明度は 0～1。連番を使う発話では全区間で Pillow 字幕を省く。両方を重ねる場合は `suppress_caption` を false にする。
+- 手持ちの連番は `"overlay": {"sequence": "layers/text"}` と書く。layout.json のあるディレクトリ内に置き、ファイル名はゼロ埋めして名前順に並べる。この指定は追加のオプションなしで有効になる。
+
+### 通信と検証
+
+`python3 overlays.py verify` と `python3 verify_vendor.py` は同じ検査を行う。生成前にも [同梱ファイル](../vendor/text-animation/) の SHA256SUMS と実ファイルを照合し、欠落、改変、余分なファイル、シンボリックリンクがあれば停止する。チェックサム一覧自体は信頼できる版を使う。
+
+HTTP と Chrome DevTools は 127.0.0.1 の一時ポートを使う。ブラウザーは一時プロファイルで起動する。HTML はエスケープした JSON を読み、字幕をテキストとして挿入する。CSP でスクリプトを同一オリジンに制限し、CDP でページのリクエストをローカル配信元、file://、data:、about:blank に限定する。外部 CDN や npm は不要。ループバック通信を禁止する環境では別の環境で生成した PNG を利用する。
+
+Linux では通常のブラウザーサンドボックスを有効にしておく。隔離済みの実行環境でサンドボックスが起動できない場合のみ、保護が弱くなることを確認したうえで `CEL_BROWSER_NO_SANDBOX=1` を指定できる。再現性を保つにはブラウザーとフォントの版も揃える。

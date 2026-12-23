@@ -6,6 +6,17 @@
 
 [![第5.1稿の36発話を左上から順に表示](docs/v51.jpg)](docs/v51.jpg)
 
+## Phase 3 のアニメーション字幕を試す
+
+[6秒の図形クイズ](templates/overlay_short/) で、一文字ずつ弾む字幕、手描きの下線、問いから答えへの文字変形を試せます。Linux は Chrome または Chromium、Windows は Edge または Chrome と、日本語フォントを用意してください。自動検出できない場合は環境変数 `CEL_BROWSER_PATH` に実行ファイルを指定します。Windows では必要に応じて `python3` を `python` に読み替えてください。
+
+~~~sh
+python3 verify_vendor.py
+python3 produce.py render --silent --cells templates/overlay_short/layout.json --score templates/overlay_short/score.tsv --fps 60 --overlay-render
+~~~
+
+同梱の JavaScript を SHA-256 で検査し、127.0.0.1 限定のサーバーと CSP、通信制限を使って透過 PNG を生成します。通常の制作と PNG の再利用にはブラウザーは不要です。[設定・安全対策・キャッシュの使い方](docs/production.md#phase-3-のアニメーション字幕)を参照してください。
+
 ## Phase 2 を8秒の作例で試す
 
 [二人の掛け合い](templates/two_char_short/) と [図解ショート](templates/explainer_short/) は、各4発話の台本と透過PNG付きです。下記の環境を準備したら、リポジトリ直下で実行してください。各コマンドは build/v51/preview.jpg を上書きします。
