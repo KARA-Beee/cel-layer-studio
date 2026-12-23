@@ -24,7 +24,9 @@ from verify_vendor import VENDOR, verify_vendor
 
 HOST = "127.0.0.1"
 TEMPLATES = Path(__file__).resolve().parent / "overlay_templates"
-PRESETS = ("anime_kinetic", "rough_highlight", "torph_morph")
+PRESETS = ("anime_kinetic", "rough_highlight", "torph_morph",
+           "rich_subtitle", "prop_tag", "prop_note", "prop_badge", "comic_burst",
+           "odometer_counter", "thermometer_gauge", "cpu_formula")
 MARKS = ("highlight", "underline", "circle", "box")
 
 
@@ -116,7 +118,8 @@ def build_browser_args(browser, profile):
 
 @contextmanager
 def _browser():
-    with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder:
+    folder = tempfile.mkdtemp(dir=Path.cwd())
+    try:
         active = Path(folder) / "DevToolsActivePort"
         args = build_browser_args(find_browser(), folder)
         with tempfile.TemporaryFile(dir=folder) as log:
@@ -150,6 +153,22 @@ def _browser():
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
+
+    finally:
+        _cleanup_profile(folder)
+
+
+def _cleanup_profile(folder):
+    # Chrome children may still be flushing files after the parent exits.
+    for _ in range(40):
+        try:
+            shutil.rmtree(folder)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(.05)
+    shutil.rmtree(folder, ignore_errors=True)
 
 
 class CDP:
@@ -284,6 +303,21 @@ def render_sequence(cue, fps, out):
     return count
 
 
+def overlay_specs(shot, j):
+    """Keep list indices stable even when a sequence needs no browser pass."""
+    specs = shot.get("overlays", shot.get("overlay"))
+    base = f"shot_{j:02d}"
+    if isinstance(specs, dict) and "overlays" not in shot:
+        yield specs, base
+    elif isinstance(specs, list):
+        for k, spec in enumerate(specs):
+            if not isinstance(spec, dict):
+                raise ValueError("Expected overlay object")
+            yield spec, f"{base}_{k:02d}"
+    elif specs is not None:
+        raise ValueError("Expected overlay object or list")
+
+
 def render_layout_overlays(layout_path, score_path, fps, out):
     from score import load
     beats, rows = load(score_path)
@@ -294,18 +328,17 @@ def render_layout_overlays(layout_path, score_path, fps, out):
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"fps": float(fps), "shots": []}
     for j, (shot, row) in enumerate(zip(shots, rows)):
-        spec = shot.get("overlay")
-        if spec is None or "sequence" in spec:
-            continue
-        start, end = spec.get("span", [0, 1])
-        if not 0 <= start < end <= 1:
-            raise ValueError("Bad overlay span")
-        seconds = int(beats[j + 1] - beats[j]) / 30 * (end - start)
-        cue = dict(lead=row["lead"], hit=row["hit"], top=shot.get("top", False))
-        cue.update(spec, seconds=seconds)
-        folder = f"shot_{j:02d}"
-        count = render_sequence(cue, fps, out / folder)
-        manifest["shots"].append(dict(shot=j, directory=folder, frames=count, preset=cue["preset"]))
+        for spec, folder in overlay_specs(shot, j):
+            if "sequence" in spec:
+                continue
+            start, end = spec.get("span", [0, 1])
+            if not 0 <= start < end <= 1:
+                raise ValueError("Bad overlay span")
+            seconds = int(beats[j + 1] - beats[j]) / 30 * (end - start)
+            cue = dict(lead=row["lead"], hit=row["hit"], top=shot.get("top", False))
+            cue.update(spec, seconds=seconds)
+            count = render_sequence(cue, fps, out / folder)
+            manifest["shots"].append(dict(shot=j, directory=folder, frames=count, preset=cue["preset"]))
     (out / "overlays_manifest.json").write_text(json.dumps(manifest, indent=2), "utf-8")
     return manifest
 

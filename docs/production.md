@@ -162,7 +162,7 @@ python3 produce.py render --cells templates/two_char_short/layout.json --score t
 
 追加の4種類はフォントの描画範囲を測って横幅に合わせる。長文ほど小さくなるため、強調語は8文字以内を目安にする。
 
-各ワーカーは読み込み画像64件、背景32件、リサイズと回転・透明度処理を各128件まで再利用する。星、フォント探索、フォント、字幕の文字画像も再利用する。高解像度の素材や並列数が多いとメモリ消費が増える。Python 内で素材を同じパスに上書きしたときや初回処理の計測前は `cells.clear_cache()` で背景とセルの画像キャッシュを消す。CLI の再実行時は自動で新しいプロセスになる。
+各ワーカーは読み込み画像64件、背景32件、リサイズと回転・透明度処理を各24件、オーバーレイの透過 PNG を8件まで再利用する。星、フォント探索、フォント、字幕の文字画像も再利用する。高解像度の素材や並列数が多いとメモリ消費が増える。Python 内で素材を同じパスに上書きしたときや初回処理の計測前は `cells.clear_cache()` で背景とセルの画像キャッシュを消す。CLI の再実行時は自動で新しいプロセスになる。
 
 ## Phase 3 のアニメーション字幕
 
@@ -203,7 +203,7 @@ batch は対象の発話ごとに `shot_00/frame_000000.png` からの連番と�
 - `rough_highlight` は highlight、underline、circle、box から選べる。単体生成では `--annotation-type underline --accent "#FFD54F"` のように指定する。
 - `torph_morph` は lead から hit に変形する。開始位置は字幕区間に対する割合 `morph_at`（既定 0.35）。`from_text` と `to_text` で両端の文言を変更できる。
 - `top` の既定値はショット側の設定。ブラウザー用の `font_family` は CSS のフォント名で指定する。既定の優先順は Noto Sans CJK JP、Meiryo、Yu Gothic、sans-serif。Pillow 用の --font とは別に設定する。
-- `span` は発話の長さに対する開始と終了の割合（開始を含み終了を含まない）。既定は全区間。透明度は 0～1。連番を使う発話では全区間で Pillow 字幕を省く。両方を重ねる場合は `suppress_caption` を false にする。
+- `span` は発話の長さに対する開始と終了の割合（開始を含み終了を含まない）。既定は全区間。透明度は 0～1。既定の前面配置では発話の全区間で Pillow 字幕を省く。両方を重ねる場合は `suppress_caption` を false にする。
 - 手持ちの連番は `"overlay": {"sequence": "layers/text"}` と書く。layout.json のあるディレクトリ内に置き、ファイル名はゼロ埋めして名前順に並べる。この指定は追加のオプションなしで有効になる。
 
 ### 通信と検証
@@ -213,3 +213,49 @@ batch は対象の発話ごとに `shot_00/frame_000000.png` からの連番と�
 HTTP と Chrome DevTools は 127.0.0.1 の一時ポートを使う。ブラウザーは一時プロファイルで起動する。HTML はエスケープした JSON を読み、字幕をテキストとして挿入する。CSP でスクリプトを同一オリジンに制限し、CDP でページのリクエストをローカル配信元、file://、data:、about:blank に限定する。外部 CDN や npm は不要。ループバック通信を禁止する環境では別の環境で生成した PNG を利用する。
 
 Linux では通常のブラウザーサンドボックスを有効にしておく。隔離済みの実行環境でサンドボックスが起動できない場合のみ、保護が弱くなることを確認したうえで `CEL_BROWSER_NO_SANDBOX=1` を指定できる。再現性を保つにはブラウザーとフォントの版も揃える。
+
+## Phase 4 の強調字幕と動く図解
+
+Phase 3 と同じ環境で、ショットに次のような配列を加える。例では温度計をセルの間に置き、字幕を画面下に固定する。上の手順の `--overlay-render` で生成する。
+
+~~~json
+{
+  "bg": "layers/back.png",
+  "layers": [],
+  "overlays": [
+    {
+      "preset": "thermometer_gauge", "lead": "温度比較", "hit": "",
+      "hot_label": "表面", "hot_value": "72℃", "hot_level": 0.85,
+      "cold_label": "中", "cold_value": "4℃", "cold_level": 0.18,
+      "z_order": "mid", "depth": 0.6, "x": 20, "y": -510,
+      "scale": 0.9, "rotation": 0
+    },
+    {
+      "preset": "rich_subtitle", "theme": "cool_serif", "lead": "",
+      "hit": "中は[[cool:冷たい]]", "z_order": "front", "fixed": true
+    }
+  ]
+}
+~~~
+
+### 文字と小道具
+
+台本の lead と hit は各項目で上書きできる。不要な行は空文字列にする。`[[accent:注目]]` は accent の指定色、`[[em:重要]]` は下線付きの強調、`[[cool:低温]]` は寒色、`[[warm:高温]]` は暖色。入れ子は使わない。未知の名前、空の強調、閉じ忘れ、HTML は文字として扱う。長い行は自動縮小されるので、スマホで読める長さを確認する。
+
+| preset | 指定と動き |
+|---|---|
+| rich_subtitle | 白縁の文字が浮き上がる。theme は warm_serif（既定）、cool_serif、gothic_glow。top で上段へ移動 |
+| prop_tag | 上から落ちて揺れる吊り札。lead を小さな見出しに使う |
+| prop_note | variant は斜めの card（既定）、画鋲付きの pin、右上の半透明な annotation |
+| prop_badge | 真鍮枠の見出し。prefix に「Q.」などを指定すると lead に優先 |
+| comic_burst | ギザギザの吹き出しが弾んで登場。短い hit が向く |
+| odometer_counter | start_value（既定 0）から end_value（既定 100）まで整数を回転表示。digits で最低桁数、unit で単位、label または lead で見出しを指定 |
+| thermometer_gauge | hot_label、hot_value、hot_level の既定は「表面」「72℃」と 0.85。cold_label、cold_value、cold_level のいずれかで比較用の2本目を追加。既定は「中」「4℃」と 0.18。液面は 0〜1 で表示文字と別に指定 |
+| cpu_formula | lead が見出し。lines に式の文字列配列を渡す。省略時は hit を改行で分割。result は強調する最終行。進捗バーと順に表示 |
+
+### 重なりとカメラ
+
+- 単体の `overlay` オブジェクトは従来どおり `shot_00` に出力する。`overlays` または `overlay` に配列を指定すると、1件でも `shot_00_00` から始まる。手持ちの sequence は配列の番号を保って生成を飛ばす。生成した全項目を overlays_manifest.json の shots に記録する。
+- z_order は back が背景直後、mid がセル数の半分（切り捨て）を描いた後、front（既定）が字幕を含む最前面。整数は描画済みのセル数で、0〜セル総数に収める。同じ位置では配列の後の項目が手前になる。
+- suppress_caption はショット全体に適用する。明示値があればそれを優先し、複数の指定が競合すると true を優先する。省略時は front が1つでもあれば通常字幕を省き、それ以外は残す。
+- x、y は透過 PNG 全体の中心からの移動量（px、右と下が正、既定 0）。scale は正の倍率（既定 1）、rotation は反時計回りの角度（度、既定 0）。画面中心を基準に変形する。depth 省略時と 0 は画面固定。1 で通常のセルと同じカメラ移動、0.5 で半分の視差になる。fixed が true なら depth にかかわらずカメラの影響を受けない。

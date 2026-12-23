@@ -198,7 +198,7 @@ class Composition(Workspace):
         with patch("overlays.render_sequence", return_value=120) as render:
             result = overlays.render_layout_overlays(TEMPLATE / "layout.json", TEMPLATE / "score.tsv", 60, self.root)
         self.assertEqual(json.loads((self.root / "overlays_manifest.json").read_text()), result)
-        self.assertEqual([item["preset"] for item in result["shots"]], list(overlays.PRESETS))
+        self.assertEqual([item["preset"] for item in result["shots"]], ["anime_kinetic", "rough_highlight", "torph_morph"])
         beats, rows = score.load(TEMPLATE / "score.tsv")
         for j, call in enumerate(render.call_args_list):
             cue, fps, out = call.args
