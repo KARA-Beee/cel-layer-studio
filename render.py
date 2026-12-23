@@ -1,12 +1,14 @@
 """Render Marine Snow editions from the repository root."""
 
 import argparse
+import math
 from pathlib import Path
 import subprocess
 from PIL import Image
 import numpy as np
 import mix
-import scenes
+import os
+from timing import rate, source_frame, clock
 
 
 def main():
@@ -17,7 +19,18 @@ def main():
         "--silent", action="store_true", help="Render a video without an audio stream"
     )
     parser.add_argument("--seconds", type=float, help="Render just the first N seconds")
+    parser.add_argument("--fps", type=rate, default=30)
+    parser.add_argument("--font", type=Path)
     args = parser.parse_args()
+    if args.font:
+        os.environ["CEL_FONT_PATH"] = str(args.font)
+    if args.action != "mix" and os.getenv("CEL_FONT_PATH"):
+        from fonts import resolve
+
+        resolve("meiryob.ttc")
+    import scenes
+
+    fps = args.fps
     long = args.edition in ("v3", "v4")
     if args.edition == "v4":
         import dense
@@ -38,7 +51,7 @@ def main():
             else scenes.short_scene(n / 30, args.edition == "v2")
         )
 
-    count = round(scenes.cuts[-1] * 30) if long else 450
+    count = round((float(scenes.cuts[-1]) if long else 15) * fps)
     if args.action == "preview":
         samples = (
             [
@@ -54,12 +67,14 @@ def main():
             board.paste(
                 frame(n).resize((270, 480)), (270 * (k % cols), 480 * (k // cols))
             )
-        board.save(f"build/{args.edition}.jpg", quality=92)
+        board.save(Path("build") / f"{args.edition}.jpg", quality=92)
         return
     if args.seconds is not None:
-        if args.seconds < 1 / 30:
+        if not math.isfinite(args.seconds) or args.seconds < 1 / fps:
             parser.error("Minimum duration: one frame")
-        count = min(count, round(args.seconds * 30))
+        count = min(count, round(args.seconds * fps))
+    if count < 1:
+        parser.error("Duration too short for one frame")
     sound = folder / "audio.wav"
     if not args.silent and not sound.exists():
         parser.error("Run voice.ps1 and mix first or use --silent")
@@ -82,7 +97,7 @@ def main():
         "-s",
         "1080x1920",
         "-r",
-        "30",
+        str(fps),
         "-i",
         "-",
     ]
@@ -101,7 +116,9 @@ def main():
         ]
     cmd += [
         "-t",
-        str(count / 30),
+        str(float(count / fps)),
+        "-video_track_timescale",
+        str(clock(fps)[0]),
         "-c:v",
         "libx264",
         "-preset",
@@ -116,7 +133,7 @@ def main():
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         for n in range(count):
-            proc.stdin.write(frame(n).tobytes())
+            proc.stdin.write(frame(source_frame(n, fps)).tobytes())
             if n % 300 == 0:
                 print(n, count, flush=True)
     if proc.returncode:
@@ -126,4 +143,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        raise SystemExit(str(error)) from None

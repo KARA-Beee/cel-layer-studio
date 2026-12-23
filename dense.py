@@ -15,13 +15,14 @@ from scenes import (
     I,
 )
 import numpy as np
-from score import load
+from score import DEFAULT, load, cuts
+import os
 
 legacy = False
 oldcuts = s.cuts
-beats, rows = load()
+beats, rows = load(os.getenv("CEL_SCORE", DEFAULT))
 words = [(r["lead"], r["hit"]) for r in rows]
-s.cuts = beats[::2] / 30
+s.cuts = cuts(beats)
 base = s.header
 notes = [
     ("海中の雪", "食べる？", -1, -1),
@@ -241,7 +242,7 @@ def action(i, t):
                     i % 2 == 0,
                 )
     if not legacy:
-        j = int(np.searchsorted(beats, t * 30 + 0.001, side="right") - 1)
+        j = int(np.searchsorted(beats, t * 30 + 1e-9, side="right") - 1)
         elapsed = t - beats[j] / 30
         if j % 2:
             # Cut to a closer framing before drawing the overlay cells
@@ -286,9 +287,10 @@ def action(i, t):
                 grain(509 + 290 * cos(a), 794 + 170 * sin(a), 30 + 15 * sin(a), t)
     first, second, m, n = notes[i]
     for k in (0, 1):
-        age = p - (0.09 if k == 0 else beats[i * 2 + 1] / 30 - s.cuts[i] + 0.04)
         if legacy:
             age = p - (0.19 if k == 0 else (s.cuts[i + 1] - s.cuts[i]) * 0.53)
+        else:
+            age = p - (0.09 if k == 0 else beats[i * 2 + 1] / 30 - s.cuts[i] + 0.04)
         if i == 12 and k == 0:
             age = p + 0.64
         if age < 0 or age > 1.5:
@@ -322,7 +324,7 @@ original = s.captions
 
 def typebeat(i, p, u, top=None):
     t = p + s.cuts[i]
-    j = int(np.searchsorted(beats, t * 30 + 0.001, side="right") - 1)
+    j = int(np.searchsorted(beats, t * 30 + 1e-9, side="right") - 1)
     a, b = words[j]
     dt = t - beats[j] / 30
     span = (beats[j + 1] - beats[j]) / 30

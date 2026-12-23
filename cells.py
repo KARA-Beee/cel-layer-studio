@@ -15,11 +15,18 @@ def load_image(path):
         return im.convert("RGBA")
 
 
+def read_shots(manifest, count):
+    shots = json.loads(Path(manifest).read_text("utf-8-sig"))
+    if not isinstance(shots, list):
+        raise ValueError("Expected a JSON array of shots")
+    if len(shots) != count:
+        raise ValueError(f"Expected {count} shots for {count} cues, got {len(shots)}")
+    return shots
+
+
 def renderer(manifest):
     root = Path(manifest).resolve().parent
-    shots = json.loads(Path(manifest).read_text("utf-8-sig"))
-    if len(shots) != 36:
-        raise ValueError("Expected 36 shots")
+    shots = read_shots(manifest, len(dense.rows))
 
     def art(name):
         path = (root / name).resolve()
@@ -31,7 +38,7 @@ def renderer(manifest):
         b = dense.beats
         j = int(np.searchsorted(b, n, side="right") - 1)
         shot = shots[j]
-        progress = (n - b[j]) / max(1, b[j + 1] - b[j] - 1)
+        progress = min(1, (n - b[j]) / (b[j + 1] - b[j] - 1))
         s.im = ImageOps.fit(art(shot["bg"]).convert("RGB"), (1080, 1920))
         for cell in shot["layers"]:
             start, end = cell.get("span", [0, 1])
