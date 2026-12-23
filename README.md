@@ -6,6 +6,16 @@
 
 [![第5.1稿の36発話を左上から順に表示](docs/v51.jpg)](docs/v51.jpg)
 
+## Phase 4 の強調字幕と動く図解
+
+`rich_subtitle` は白縁の字幕、`prop_tag` は吊り札、`prop_note` はメモ、`prop_badge` は真鍮枠の見出し、`comic_burst` は吹き出しです。数の変化は `odometer_counter`、温度の比較は `thermometer_gauge`、計算過程は `cpu_formula` で見せられます。
+
+~~~sh
+python3 overlays.py render --preset rich_subtitle --lead "温度の差" --hit "外は[[warm:熱い]]のに中は[[cool:冷たい]]" --fps 60 --out build/subtitle
+~~~
+
+`[[accent:語]]`、`[[em:語]]`、`[[cool:語]]`、`[[warm:語]]` で部分的に強調できます。layout.json の各ショットに `overlays` 配列を置くと、複数の図解を重ねられます。`z_order` でセルとの前後関係、`depth` でカメラへの追従、`x`、`y`、`scale`、`rotation` で位置、大きさ、傾きを調整します。[設定例と各プリセットの項目](docs/production.md#phase-4-の強調字幕と動く図解)も参照してください。生成環境と手順は次の Phase 3 と共通です。
+
 ## Phase 3 のアニメーション字幕を試す
 
 [6秒の図形クイズ](templates/overlay_short/) で、一文字ずつ弾む字幕、手描きの下線、問いから答えへの文字変形を試せます。Linux は Chrome または Chromium、Windows は Edge または Chrome と、日本語フォントを用意してください。自動検出できない場合は環境変数 `CEL_BROWSER_PATH` に実行ファイルを指定します。Windows では必要に応じて `python3` を `python` に読み替えてください。
