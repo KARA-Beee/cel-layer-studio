@@ -1,0 +1,310 @@
+[
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 485,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/3.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "science_card"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 521,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/4.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "editorial_band"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 557,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/5.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "science_card"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 593,
+        "y": 860,
+        "zoom": 1.11
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/6.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "editorial_band"
+  }
+]

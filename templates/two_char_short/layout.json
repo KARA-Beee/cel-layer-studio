@@ -1,0 +1,378 @@
+[
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 540,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/red.png",
+        "from": [
+          350,
+          800,
+          389,
+          -7,
+          1
+        ],
+        "to": [
+          350,
+          760,
+          389,
+          4,
+          1
+        ]
+      },
+      {
+        "file": "layers/blue.png",
+        "from": [
+          730,
+          775,
+          389,
+          6,
+          1
+        ],
+        "to": [
+          730,
+          820,
+          389,
+          -5,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "manga_pop"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 493,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/red.png",
+        "from": [
+          350,
+          800,
+          389,
+          -7,
+          1
+        ],
+        "to": [
+          350,
+          760,
+          389,
+          4,
+          1
+        ]
+      },
+      {
+        "file": "layers/blue.png",
+        "from": [
+          730,
+          775,
+          389,
+          6,
+          1
+        ],
+        "to": [
+          730,
+          820,
+          389,
+          -5,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "manga_pop"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 587,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/red.png",
+        "from": [
+          350,
+          800,
+          389,
+          -7,
+          1
+        ],
+        "to": [
+          350,
+          760,
+          389,
+          4,
+          1
+        ]
+      },
+      {
+        "file": "layers/blue.png",
+        "from": [
+          730,
+          775,
+          389,
+          6,
+          1
+        ],
+        "to": [
+          730,
+          820,
+          389,
+          -5,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "manga_pop"
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 540,
+        "y": 860,
+        "zoom": 1.11
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/red.png",
+        "from": [
+          350,
+          516,
+          310,
+          -7,
+          1
+        ],
+        "to": [
+          350,
+          516,
+          310,
+          4,
+          1
+        ]
+      },
+      {
+        "file": "layers/blue.png",
+        "from": [
+          730,
+          516,
+          310,
+          6,
+          1
+        ],
+        "to": [
+          730,
+          516,
+          310,
+          -5,
+          1
+        ]
+      },
+      {
+        "file": "layers/badge.png",
+        "from": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "to": [
+          205,
+          208,
+          212,
+          0,
+          1
+        ],
+        "fixed": true
+      }
+    ],
+    "caption_style": "impact_center"
+  }
+]
