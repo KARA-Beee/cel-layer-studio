@@ -1,0 +1,194 @@
+[
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 485,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/3.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      }
+    ],
+    "caption_style": "science_card",
+    "overlay": {
+      "preset": "anime_kinetic"
+    }
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 521,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/4.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      }
+    ],
+    "caption_style": "editorial_band",
+    "overlay": {
+      "preset": "rough_highlight",
+      "annotation_type": "underline",
+      "accent": "#FF7858"
+    }
+  },
+  {
+    "bg": "layers/back.png",
+    "bg_depth": 0.2,
+    "camera": {
+      "from": [
+        540,
+        960,
+        1.04
+      ],
+      "to": {
+        "x": 557,
+        "y": 860,
+        "zoom": 1.17
+      },
+      "span": [
+        0.06,
+        0.86
+      ],
+      "ease": "ease_in_out"
+    },
+    "layers": [
+      {
+        "file": "layers/rings.png",
+        "from": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "to": [
+          540,
+          770,
+          1030,
+          0,
+          0.8
+        ],
+        "depth": 0.36
+      },
+      {
+        "file": "layers/5.png",
+        "from": [
+          540,
+          740,
+          610,
+          -12,
+          1
+        ],
+        "to": [
+          540,
+          740,
+          610,
+          0,
+          1
+        ]
+      }
+    ],
+    "caption_style": "science_card",
+    "overlay": {
+      "preset": "torph_morph",
+      "from_text": "辺は何本？",
+      "to_text": "辺は五本！",
+      "morph_at": 0.35,
+      "accent": "#59E6CB"
+    }
+  }
+]

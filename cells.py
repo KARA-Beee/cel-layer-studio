@@ -131,7 +131,7 @@ def read_shots(manifest, count):
     return shots
 
 
-def renderer(manifest, caption_style="default"):
+def renderer(manifest, caption_style="default", overlay_dir=None):
     captions.validate_style(caption_style)
     root = Path(manifest).resolve().parent
     shots = read_shots(manifest, len(dense.rows))
@@ -144,6 +144,29 @@ def renderer(manifest, caption_style="default"):
         if not path.is_relative_to(root):
             raise ValueError(name)
         return path
+
+    sequences = {}
+    for j, shot in enumerate(shots):
+        spec = shot.get("overlay")
+        if spec is None:
+            continue
+        if "sequence" in spec:
+            folder = art(spec["sequence"])
+            files = sorted(folder.glob("*.png"))
+            if any(not path.resolve().is_relative_to(root) for path in files):
+                raise ValueError("Overlay outside layout directory")
+        elif overlay_dir is not None and "preset" in spec:
+            folder = Path(overlay_dir) / f"shot_{j:02d}"
+            files = sorted(folder.glob("frame_*.png"))
+        else:
+            continue
+        if not files:
+            raise ValueError(f"No overlay frames in {folder}")
+        start, end = spec.get("span", [0, 1])
+        opacity = _number(spec.get("opacity", 1))
+        if not 0 <= start < end <= 1 or not 0 <= opacity <= 1:
+            raise ValueError("Bad overlay span or opacity")
+        sequences[j] = files, start, end, opacity
 
     def frame(n):
         b = dense.beats
@@ -186,9 +209,23 @@ def renderer(manifest, caption_style="default"):
         s.d = ImageDraw.Draw(s.im, "RGBA")
         i = j // 2
         p = n / 30 - s.cuts[i]
-        captions.draw_caption(
-            shot.get("caption_style", caption_style), i, p, p / (s.cuts[i + 1] - s.cuts[i]), top=shot.get("top", False)
-        )
+        if j not in sequences or not shot["overlay"].get("suppress_caption", True):
+            captions.draw_caption(
+                shot.get("caption_style", caption_style), i, p,
+                p / (s.cuts[i + 1] - s.cuts[i]), top=shot.get("top", False)
+            )
+        if j in sequences:
+            files, start, end, opacity = sequences[j]
+            # Use the exclusive cue end to preserve fractional frames above 30 fps.
+            u = (n - b[j]) / (b[j + 1] - b[j])
+            if start <= u < end:
+                index = int((u - start) / (end - start) * len(files) + 1e-9)
+                with Image.open(files[min(index, len(files) - 1)]) as image:
+                    overlay = image.convert("RGBA")
+                mask = overlay.getchannel("A")
+                if opacity != 1:
+                    mask = mask.point(lambda alpha: round(alpha * opacity))
+                s.im.paste(overlay, (0, 0), mask)
         return s.im
 
     return frame
