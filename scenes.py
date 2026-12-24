@@ -11,10 +11,21 @@ from fonts import font_for
 
 random.seed(50)
 W, H = 1080, 1920
-s = I.open("assets/sprites.png").convert("RGB")
-j = s.crop((5, 140, 593, 1130))
-flake = s.crop((610, 225, 1190, 905))
-sea = I.open("assets/sea.png").convert("RGB").resize((1620, 2880))
+
+
+@functools.lru_cache(maxsize=1)
+def load_marine_art():
+    # Template rendering uses drawing helpers only, never the artwork.
+    global j, flake, sea, cells, floorpic, cold, black
+    s = I.open("assets/sprites.png").convert("RGB")
+    j = s.crop((5, 140, 593, 1130))
+    flake = s.crop((610, 225, 1190, 905))
+    sea = I.open("assets/sea.png").convert("RGB").resize((1620, 2880))
+    atlas = I.open("assets/atlas.png")
+    cells = [atlas.crop(b) for b in boxes]
+    floorpic = I.open("assets/floor.png").convert("RGB").resize((1240, 2204))
+    cold = sea.point(lambda v: v * 0.56)
+    black = sea.point(lambda v: v * 0.19)
 
 
 def smooth(u):
@@ -141,7 +152,6 @@ def title(v, y, size, alpha=1, gold=False, latin=False):
     im.paste(a, (0, int(y - a.height / 2)), a)
 
 
-atlas = I.open("assets/atlas.png")
 boxes = [
     (0, 40, 414, 362),
     (416, 16, 837, 388),
@@ -153,7 +163,7 @@ boxes = [
     (420, 815, 837, 1233),
     (846, 839, 1254, 1224),
 ]
-cells = [atlas.crop(b) for b in boxes]
+
 cyan = (113, 249, 255)
 gold = (255, 208, 94)
 red = (255, 105, 85)
@@ -499,6 +509,7 @@ def front(t, u, zoom, back, X, Y):
 
 
 def short_scene(t, dense=False):
+    load_marine_art()
     global im
     u = smooth((t - 2) / 2.4)
     zoom = smooth((t - 5.35) / 1.26)
@@ -622,9 +633,8 @@ cuts = np.array(
         70.93333333333332,
     ]
 )
-floorpic = I.open("assets/floor.png").convert("RGB").resize((1240, 2204))
-cold = sea.point(lambda v: v * 0.56)
-black = sea.point(lambda v: v * 0.19)
+
+
 st = star.resize((51, 51))
 words = [
     ("海の中に", "雪が降る？"),
@@ -928,6 +938,7 @@ def cluster(u, t):
 
 
 def long_scene(frame,fast=False):
+    load_marine_art()
     global im, d
     t = frame / 30
     i = min(len(cuts) - 2, int(np.searchsorted(cuts, t, side="right")) - 1)

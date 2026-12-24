@@ -212,3 +212,6 @@ main.modern.annotation {
 .result { margin-top: 18px; border-top: 2px solid #67ebcf70; padding-top: 18px; color: var(--accent); }
 .track { overflow: hidden; margin-top: 36px; height: 10px; background: #264159; }
 .progress { height: 100%; background: linear-gradient(#a2ffed, #67ebcf); }
+
+/* Keep animated ink on its own layer to avoid fractional repaint seams. */
+.rough_highlight svg { will-change: transform; }

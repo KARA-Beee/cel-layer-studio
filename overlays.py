@@ -118,7 +118,9 @@ def build_browser_args(browser, profile):
 
 @contextmanager
 def _browser():
-    folder = tempfile.mkdtemp(dir=Path.cwd())
+    profiles = Path.cwd() / "build" / "browser-profiles"
+    profiles.mkdir(parents=True, exist_ok=True)
+    folder = tempfile.mkdtemp(dir=profiles)
     try:
         active = Path(folder) / "DevToolsActivePort"
         args = build_browser_args(find_browser(), folder)
