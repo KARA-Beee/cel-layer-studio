@@ -4,3 +4,14 @@ __pycache__/
 *.pyc
 .env*
 .ruff_cache/
+
+# Local editor and AI workspace settings
+.claude/
+.gemini/
+.cursor/
+.codex/
+.agents/
+.vscode/
+.mcp.json
+.cursorrules
+*.code-workspace

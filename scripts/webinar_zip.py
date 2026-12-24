@@ -1,9 +1,10 @@
 """Build the classroom ZIP from a reviewed allowlist, with no Marine Snow media."""
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = """LICENSE NOTICE.md requirements.txt captions.py cells.py dense.py fonts.py
+FILES = """LICENSE NOTICE.md SECURITY.md requirements.txt captions.py cells.py dense.py fonts.py
 mix51.py overlays.py produce.py scenes.py score.py timing.py verify_vendor.py""".split()
 RESOURCES = """
 overlay_templates/index.html
@@ -61,7 +62,10 @@ def build():
     with ZipFile(dest, "w", ZIP_DEFLATED) as z:
         for name, path in sorted(entries.items()):
             z.write(path, name)
-    print(dest)
+    digest = sha256(dest.read_bytes()).hexdigest()
+    checksum = dest.with_suffix(".sha256.txt")
+    checksum.write_text(f"{digest}  {dest.name}\n", encoding="ascii")
+    print(dest, checksum, digest, sep="\n")
 
 
 if __name__ == "__main__":
