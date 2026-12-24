@@ -4,10 +4,16 @@
 
 ## 展開する前に
 
-講師から照合用の値を受け取った場合は、ダウンロード先で次の結果を比べてください。ファイル名が違う場合は読み替えます。GitHub のソースZIPは対象外です。
+**講師配布の教材ZIPは、展開前に必ずSHA-256を照合します。** 講義資料などZIPとは別の信頼できる経路で案内された64桁の値を使います。値が届いていない場合は展開せず、講師に確認してください。ダウンロード先で以下を実行します。ファイル名が違う場合は読み替えます。GitHub のソースZIPは対象外です。
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\Cel-Layer-Studio-Webinar.zip
+$expected = (Read-Host "講師が案内したSHA-256（64桁のみ）").Trim()
+$actual = (Get-FileHash -Algorithm SHA256 -LiteralPath .\Cel-Layer-Studio-Webinar.zip -ErrorAction Stop).Hash
+if ($expected -notmatch '^[0-9a-fA-F]{64}$' -or $actual -ne $expected) {
+    throw "照合失敗。展開せず講師に確認してください。"
+} else {
+    Write-Output "一致しました。照合したZIPを展開できます。"
+}
 ~~~
 
 一致しない場合や、実習中に認証情報や管理者権限を求められた場合は中断し、講師に確認してください。AIエディターで開く必要はありません。

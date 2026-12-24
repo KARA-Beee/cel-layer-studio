@@ -1,6 +1,6 @@
 # 変更を提案する方へ
 
-通常の変更は作業ブランチで作り、Pull Request に目的と確認結果を記載してください。脆弱性は [非公開で報告](SECURITY.md) してください。作品素材、個人の音声、認証情報を追加しないでください。
+main は管理者もPR必須、承認数0、強制push・削除禁止です。承認数0では他者のレビューは必須になりません。通常の変更は作業ブランチで作り、Pull Request に目的と確認結果を記載してください。脆弱性は [非公開で報告](SECURITY.md) してください。作品素材、個人の音声、認証情報を追加しないでください。
 
 ## 取り込む前に
 
@@ -20,5 +20,7 @@ python -I -S scripts/review_paths.py BASE_SHA CANDIDATE_SHA
 python verify_vendor.py
 python -m unittest discover -s tests
 ~~~
+
+ローカルのAI・エディター設定は .gitignore で誤追加を減らしています。既に追跡されたファイルや強制追加は防げないため、差分確認を省略しないでください。依存を更新する際は requirements.txt の固定版を見直し、実習とテストを再確認します。
 
 CODEOWNERS はレビュー担当の指定です。強制には別途 GitHub 側の設定が必要です。単独管理の場合、自分で自分のPRを承認できない点に注意してください。
