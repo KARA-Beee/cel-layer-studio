@@ -1,16 +1,38 @@
 # Cel Layer Studio
 
-一枚の原画を背景、主役、脇役、光、文字に分けて動かす、セルレイヤー式の映像制作実験です。動画生成AIを使わず、PythonとFFmpegで縦型ショートを書き出します。
+**台本のひと言に合わせて、図形と字幕を動かそう。**<br />
+背景・図形・文字を別々に重ね、Python と FFmpeg で縦型動画に仕上げます。最初の実習は動画生成AIもAPIキーも不要です。
 
-## ウェビナーで試す
+[**▶ 8秒の動画を作る**](docs/webinar.md)　｜　[作例と制作ノート](docs/production.md)　｜　[講師の方へ](docs/distribution.md)　｜　[安全に使う](SECURITY.md)
 
-[8秒の図解動画を作る](docs/webinar.md) から始められます。配布用の教材はリポジトリ直下で次のコマンドを実行して作れます。再配布する前に、作業中の個人素材が入らないようクリーンなコピーで作成してください。
+[![実習の完成イメージ。三角形から六角形まで、2秒ごとに図形と辺の数が変わる4場面](docs/webinar-preview.jpg)](docs/webinar.md)
 
-~~~sh
-python scripts/webinar_zip.py
-~~~
+### ウェビナーに参加する方へ
 
-出力は build/Cel-Layer-Studio-Webinar.zip。自作コード・手順書・教材テンプレートは [MIT License](LICENSE) です。**マリンスノーの作品素材は MIT 対象外**で、教材ZIPにも含めていません。第三者ライブラリは各ライセンスに従います。[適用範囲と同梱ライブラリ](NOTICE.md)
+1. **教材を開く**　講師から受け取った教材ZIPを展開し、中の README.md を開きます。GitHub から始める場合は、このページの **Code → Download ZIP** で取得し、[実習ガイド](docs/webinar.md)へ進みます。
+2. **4場面を確認する**　Windows の PowerShell でプレビューを作ります。上の画像と見比べてみましょう。
+3. **字幕を変えてみる**　最初の「三本」を「３本！」に変更して、8秒の無音MP4を書き出します。
+
+必要なものは Python 3.11 以降、FFmpeg（libx264）、日本語フォントです。初回のライブラリ取得にはネット接続が必要です。**AIエディターを使う場合は、フォルダを信頼する前に[設定ファイルを確認](SECURITY.md)してください。**
+
+### 次に何を作る？
+
+| 作りたいもの | 最初に見るファイル | 変えてみるところ |
+| --- | --- | --- |
+| 図形のクイズ | [4行の台本](templates/explainer_short/score.tsv) | lead を問い、hit を答えにする |
+| 二人の掛け合い | [会話テンプレート](templates/two_char_short/) | 話者に合わせてカメラを寄せる |
+| 数字が動く解説 | [図解テンプレート](templates/overlay_short/) | 数値や強調色を替える |
+| 雑学ショート | [マリンスノー制作記録](docs/research.md) | 36発話の間に演出をどう挟むかを見る |
+
+自作コード・手順書・教材テンプレートは [MIT License](LICENSE) です。**マリンスノーの作品素材はMIT対象外**です。[利用条件と第三者ライブラリ](NOTICE.md)をご確認ください。
+
+[開発に参加する](CONTRIBUTING.md)　／　[セキュリティ上の問題を報告する](SECURITY.md)
+
+---
+
+<details>
+<summary><strong>制作資料を開く　｜　マリンスノー全5稿・字幕・カメラ・音声付きの書き出し</strong></summary>
+
 
 ## マリンスノーの制作記録
 
@@ -176,3 +198,5 @@ powershell.exe -NoProfile -File scripts/voice.ps1 short
 このリポジトリはマリンスノーの第1〜4稿と第5.1稿を動かす作例です。講師キャラクターの制作は技法のみ記録しました。個人のAPIキー、社内素材、有料の音声データは含みません。公開・配布前に利用する画像、フォント、音声の条件を確認してください。
 
 科学解説の参考資料は [NOAA Ocean Service — What is marine snow?](https://oceanservice.noaa.gov/facts/marinesnow.html) です。画面内の生物、粒の大きさや動き、回転図は説明のための演出です。計測器風の表示は実測値を表しません。
+
+</details>
