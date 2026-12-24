@@ -24,6 +24,8 @@ def arguments():
     parser.add_argument("--overlay-render", action="store_true")
     parser.add_argument("--overlay-dir", type=Path)
     parser.add_argument("--score", type=Path, default=DEFAULT)
+    parser.add_argument("--script-events", type=Path)
+    parser.add_argument("--state-dir", type=Path)
     parser.add_argument("--font", type=Path)
     parser.add_argument("--fps", type=rate, default=30)
     parser.add_argument("--seconds", type=float)
@@ -71,6 +73,10 @@ def main():
     parts = segments(total, fps)
     out = Path("build") / "v51"
     out.mkdir(exist_ok=True, parents=True)
+    if args.script_events:
+        from script_events import run_cli as export_script_events
+
+        export_script_events(args.script_events, args.score, fps, args.state_dir or out)
     ff = ["ffmpeg", "-v", "error", "-y"]
     if args.font:
         os.environ["CEL_FONT_PATH"] = str(args.font)
