@@ -8,9 +8,13 @@ from pathlib import Path
 from PIL import ImageFont
 
 SANS = ("NotoSansCJK-Bold.ttc", "NotoSansCJKjp-Bold.otf", "ipaexg.ttf",
-        "BIZUDPGothic-Bold.ttf", "NotoSansCJK-Regular.ttc", "ヒラギノ角ゴシック W6.ttc")
+        "BIZUDPGothic-Bold.ttf", "NotoSansCJK-Regular.ttc", "ヒラギノ角ゴシック W6.ttc",
+        # Yu Gothic ships with English Windows; Meiryo is a Japanese supplemental font.
+        "YuGothB.ttc", "YuGothM.ttc", "BIZ-UDGothicB.ttc",
+        "ヒラギノ角ゴシック W3.ttc", "Hiragino Sans GB.ttc")
 SERIF = ("NotoSerifCJK-Bold.ttc", "NotoSerifCJKjp-Bold.otf", "ipaexm.ttf",
-         "BIZUDPMincho-Bold.ttf", "NotoSerifCJK-Regular.ttc", "ヒラギノ明朝 ProN.ttc")
+         "BIZUDPMincho-Bold.ttf", "NotoSerifCJK-Regular.ttc", "ヒラギノ明朝 ProN.ttc",
+         "ヒラギノ明朝 ProN W6.ttc", "ヒラギノ明朝 ProN W3.ttc", "yumin.ttf")
 LATIN = "arialbd.ttf"
 ROLES = {
     "meiryob.ttc": SANS,
@@ -23,17 +27,36 @@ ROLES = {
 
 def roots():
     if sys.platform == "win32":
-        return [Path("C:/Windows/Fonts")]
+        # Windows is not always installed on C:. Per-user fonts live under LOCALAPPDATA.
+        windows = Path(os.environ.get("WINDIR") or os.environ.get("SystemRoot") or "C:/Windows")
+        found = [windows / "Fonts"]
+        if os.environ.get("LOCALAPPDATA"):
+            found.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows/Fonts")
+        return found
     if sys.platform == "darwin":
         return [Path("/System/Library/Fonts"), Path("/Library/Fonts"), Path.home() / "Library/Fonts"]
     return [Path("/usr/share/fonts"), Path("/usr/local/share/fonts"),
             Path.home() / ".local/share/fonts", Path.home() / ".fonts"]
 
 
+def font_key(name):
+    # macOS stores Japanese file names decomposed (NFD); compare them composed (NFC).
+    return unicodedata.normalize("NFC", str(name)).casefold()
+
+
 @lru_cache
 def catalogue(folder):
-    return {unicodedata.normalize("NFC", p.name).casefold(): p for p in folder.rglob("*")
-            if p.suffix.lower() in (".ttf", ".ttc", ".otf", ".otc")}
+    folder = Path(folder)
+    found = {}
+    if not folder.is_dir():
+        return found
+    try:
+        for p in folder.rglob("*"):
+            if p.suffix.lower() in (".ttf", ".ttc", ".otf", ".otc"):
+                found.setdefault(font_key(p.name), p)
+    except OSError:
+        pass
+    return found
 
 
 @lru_cache
@@ -74,7 +97,7 @@ def _resolve(role, explicit, override, directory, search_roots):
             names = (*names, role)
         for name in names:
             for folder in locations:
-                path = catalogue(folder).get(name.casefold())
+                path = catalogue(folder).get(font_key(name))
                 if path:
                     candidates.append(path)
         if override:
