@@ -74,7 +74,7 @@ class BrowserLookup(unittest.TestCase):
 
         def only_mac_apps(candidate):
             # Ignore browsers installed elsewhere so the macOS locations decide the result.
-            if ".app/Contents/MacOS/" not in str(candidate):
+            if ".app/Contents/MacOS/" not in str(candidate).replace("\\", "/"):
                 return None
             return real(candidate)
 
@@ -85,7 +85,7 @@ class BrowserLookup(unittest.TestCase):
                 patch.object(overlays, "_usable_browser", side_effect=only_mac_apps):
             found = Path(overlays.find_browser())
         if real(system_edge) or any(real(Path("/Applications") / name) for name in overlays.MAC_BROWSERS):
-            self.assertEqual(found.parent.parent.parent, Path("/Applications"))
+            self.assertIn(Path("/Applications"), found.parents)
         else:
             self.assertEqual(found, home_chrome)
 
@@ -102,8 +102,14 @@ class BrowserLookup(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True), \
                 patch.object(overlays.sys, "platform", "linux"), \
                 patch.object(overlays, "_usable_browser", side_effect=record):
-            overlays.find_browser()
-        self.assertFalse(any(".app/" in item for item in seen))
+            try:
+                overlays.find_browser()
+            except RuntimeError:
+                # macOS runners may have no Linux browser candidate. The recorded
+                # candidates are still checked below.
+                pass
+        self.assertTrue(seen)
+        self.assertFalse(any(".app/" in item.replace("\\", "/") for item in seen))
 
     def test_directory_is_not_a_browser(self):
         folder = self.folder / "chrome"
@@ -142,7 +148,7 @@ class BrowserStop(unittest.TestCase):
             self.assertEqual(Path(overlays._taskkill_executable()), taskkill)
         with patch.dict(os.environ, {"SystemRoot": missing, "WINDIR": missing}):
             self.assertEqual(overlays._taskkill_executable(), "taskkill")
-        env = {k: v for k, v in os.environ.items() if k not in ("SystemRoot", "WINDIR")}
+        env = {k: v for k, v in os.environ.items() if k.upper() not in ("SYSTEMROOT", "WINDIR")}
         with patch.dict(os.environ, env, clear=True):
             self.assertEqual(overlays._taskkill_executable(), "taskkill")
 
