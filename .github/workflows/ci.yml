@@ -1,0 +1,102 @@
+# Cross-platform checks for Linux, Windows and macOS.
+# External actions are pinned to full commit SHAs.
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Japanese fonts
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux)
+              sudo apt-get update
+              sudo apt-get install -y ffmpeg fonts-noto-cjk
+              ;;
+            macOS)
+              brew install ffmpeg
+              ;;
+            Windows)
+              choco install ffmpeg -y --no-progress
+              # English Windows images may lack Meiryo. Yu Gothic is usually present;
+              # install the Japanese supplemental fonts when no Japanese face is found.
+              if [ ! -f "/c/Windows/Fonts/meiryob.ttc" ] && [ ! -f "/c/Windows/Fonts/YuGothB.ttc" ] && [ ! -f "/c/Windows/Fonts/yugothb.ttc" ]; then
+                powershell.exe -NoProfile -Command "Add-WindowsCapability -Online -Name 'Language.Fonts.Jpan~~~und-JPAN~0.0.1.0' | Out-Null"
+              fi
+              ;;
+          esac
+          ffmpeg -version
+
+      - name: Install pinned dependencies
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            py=".venv/Scripts/python.exe"
+          else
+            py=".venv/bin/python"
+          fi
+          echo "PY=$py" >> "$GITHUB_ENV"
+          "$py" -m pip install -r requirements.txt
+          "$py" -c "import numpy, PIL; print(numpy.__version__, PIL.__version__)"
+
+      - name: Verify vendored files
+        run: "$PY" verify_vendor.py
+
+      - name: Unit tests
+        run: "$PY" -m unittest discover -s tests -v
+
+      - name: Preview and silent render
+        run: |
+          set -euo pipefail
+          lesson="templates/explainer_short"
+          "$PY" produce.py preview --score "$lesson/score.tsv" --cells "$lesson/layout.json"
+          "$PY" produce.py render --silent --score "$lesson/score.tsv" --cells "$lesson/layout.json" --fps 30
+          test -f build/v51/preview.jpg
+          test -f build/v51/snow51-silent.mp4
+          ffmpeg -v error -xerror -i build/v51/snow51-silent.mp4 -f null -
+
+      - name: Overlay smoke test
+        run: |
+          set -euo pipefail
+          # Do not let the previous explainer output satisfy the overlay check.
+          rm -f build/v51/snow51-silent.mp4
+          "$PY" -c "import overlays; print(overlays.find_browser())"
+          "$PY" produce.py render --silent --cells templates/overlay_short/layout.json --score templates/overlay_short/score.tsv --fps 60 --overlay-render
+          test -f build/v51/snow51-silent.mp4
+          ffmpeg -v error -xerror -i build/v51/snow51-silent.mp4 -f null -
