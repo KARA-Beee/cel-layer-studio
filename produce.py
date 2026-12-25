@@ -152,7 +152,7 @@ def main():
         list(pool.map(part, range(len(parts))))
     manifest = out / "parts.txt"
     # Avoid accumulating MP4 container duration rounding across many parts.
-    with manifest.open("w", encoding="ascii") as stream:
+    with manifest.open("w", encoding="ascii", newline="\n") as stream:
         for frames in parts:
             print(f"file '{frames.start}.mp4'", file=stream)
             print(f"duration {float(len(frames) / fps):.9f}", file=stream)

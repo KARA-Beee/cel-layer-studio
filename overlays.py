@@ -89,6 +89,33 @@ class OverlayHTTPServer(ThreadingHTTPServer):
         self.server_close()
 
 
+MAC_BROWSERS = ("Google Chrome.app/Contents/MacOS/Google Chrome",
+                "Chromium.app/Contents/MacOS/Chromium",
+                "Microsoft Edge.app/Contents/MacOS/Microsoft Edge")
+
+
+def _usable_browser(candidate):
+    """Return an executable browser file, or None. Directories and missing paths are skipped."""
+    if not candidate:
+        return None
+    path = Path(candidate)
+    try:
+        if path.is_file() and (os.name == "nt" or os.access(path, os.X_OK)):
+            return str(path)
+    except OSError:
+        return None
+    found = shutil.which(str(candidate))
+    if not found:
+        return None
+    try:
+        resolved = Path(found)
+        if resolved.is_file() and (os.name == "nt" or os.access(resolved, os.X_OK)):
+            return found
+    except OSError:
+        return None
+    return None
+
+
 def find_browser():
     candidates = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
                   "/opt/google/chrome/chrome", "msedge", "chrome"]
@@ -96,10 +123,13 @@ def find_browser():
         if key in os.environ:
             for path in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):
                 candidates.append(str(Path(os.environ[key]) / path))
+    if sys.platform == "darwin":
+        for base in (Path("/Applications"), Path.home() / "Applications"):
+            candidates.extend(str(base / path) for path in MAC_BROWSERS)
     if os.getenv("CEL_BROWSER_PATH"):
         candidates = [os.environ["CEL_BROWSER_PATH"]]
     for candidate in candidates:
-        if found := shutil.which(candidate):
+        if found := _usable_browser(candidate):
             return found
     raise RuntimeError("Chrome, Chromium or Edge required for overlays. Set CEL_BROWSER_PATH.")
 
@@ -131,7 +161,7 @@ def _browser():
                 while process.poll() is None and time.monotonic() < deadline:
                     if active.exists():
                         try:
-                            port = int(active.read_text().splitlines()[0])
+                            port = int(active.read_text(encoding="utf-8").splitlines()[0])
                             http = HTTPConnection(HOST, port, timeout=3)
                             try:
                                 http.request("GET", "/json/list")
@@ -148,16 +178,40 @@ def _browser():
                 log.seek(0)
                 raise RuntimeError("Browser startup failed: " + log.read().decode(errors="replace")[-1500:])
             finally:
-                if process.poll() is None:
-                    process.terminate()
-                try:
-                    process.wait(5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait()
+                _stop_browser(process)
 
     finally:
         _cleanup_profile(folder)
+
+
+def _taskkill_executable():
+    # Use the system copy so a taskkill.exe earlier on PATH or in the working folder is not run.
+    for key in ("SystemRoot", "WINDIR"):
+        root = os.environ.get(key)
+        if root:
+            # os.path, not Path: tests patch os.name, which changes Path's flavour.
+            candidate = os.path.join(root, "System32", "taskkill.exe")
+            try:
+                if os.path.isfile(candidate):
+                    return str(candidate)
+            except OSError:
+                pass
+    return "taskkill"
+
+
+def _stop_browser(process):
+    # Windows does not end child processes when the parent is terminated, and those
+    # children keep the temporary profile locked.
+    if os.name == "nt":
+        subprocess.run([_taskkill_executable(), "/PID", str(process.pid), "/T", "/F"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    elif process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
 
 
 def _cleanup_profile(folder):

@@ -170,7 +170,7 @@ python3 produce.py render --cells templates/two_char_short/layout.json --score t
 
 ### 準備
 
-Linux では Chrome または Chromium と Noto Sans CJK JP を用意する。Windows では標準のインストール先にある Edge と Chrome を自動検出する。別の場所にある場合は、Linux のシェルで `export CEL_BROWSER_PATH="$(command -v chromium)"`、PowerShell で `$env:CEL_BROWSER_PATH = (Get-Command msedge.exe).Source` のように指定する。PATH にない場合は実行ファイルのフルパスを設定する。Windows では以下の python3 を python に読み替えてもよい。
+Linux では Chrome または Chromium と Noto Sans CJK JP を用意する。Windows では標準のインストール先にある Edge と Chrome を自動検出する。macOS では /Applications と ~/Applications にある Google Chrome、Chromium、Microsoft Edge を自動検出する。別の場所にある場合は、Linux のシェルで `export CEL_BROWSER_PATH="$(command -v chromium)"`、PowerShell で `$env:CEL_BROWSER_PATH = (Get-Command msedge.exe).Source` のように指定する。PATH にない場合は実行ファイルのフルパスを設定する。Windows では以下の python3 を python に読み替えてもよい。
 
 ~~~sh
 python3 verify_vendor.py

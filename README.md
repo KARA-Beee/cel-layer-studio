@@ -52,7 +52,7 @@ python3 overlays.py render --preset rich_subtitle --lead "温度の差" --hit "�
 
 ## Phase 3 のアニメーション字幕を試す
 
-[6秒の図形クイズ](templates/overlay_short/) で、一文字ずつ弾む字幕、手描きの下線、問いから答えへの文字変形を試せます。Linux は Chrome または Chromium、Windows は Edge または Chrome と、日本語フォントを用意してください。自動検出できない場合は環境変数 `CEL_BROWSER_PATH` に実行ファイルを指定します。Windows では必要に応じて `python3` を `python` に読み替えてください。
+[6秒の図形クイズ](templates/overlay_short/) で、一文字ずつ弾む字幕、手描きの下線、問いから答えへの文字変形を試せます。Linux は Chrome または Chromium、Windows は Edge または Chrome、macOS はアプリケーションフォルダの Google Chrome、Chromium、Microsoft Edge と、日本語フォントを用意してください。自動検出できない場合は環境変数 `CEL_BROWSER_PATH` に実行ファイルを指定します。Windows では必要に応じて `python3` を `python` に読み替えてください。
 
 ~~~sh
 python3 verify_vendor.py
@@ -114,7 +114,7 @@ python3 produce.py render --fps 60 --seconds 3 --bgm-only
 
 最後の例は `build/v51/snow51-bgm-sample.mp4` を作ります。声を使わない場合は BGM と打音の `--bgm-only`、外部音声の `--audio narration.wav`、音声トラックを省く `--silent` から一つ選べます。
 
-- produce.py と render.py の `--fps` は既定30で、小数も指定できます。Linux では Noto Sans / Serif CJK JP を優先します。日本語フォントの指定は `--font FILE`、環境変数 `CEL_FONT_PATH`（ファイル）、`CEL_FONT_DIR`（従来名のフォルダ）、OS標準の順です。
+- produce.py と render.py の `--fps` は既定30で、小数も指定できます。Linux では Noto Sans / Serif CJK JP を優先します。macOS ではヒラギノ角ゴシックとヒラギノ明朝を探します。日本語フォントの指定は `--font FILE`、環境変数 `CEL_FONT_PATH`（ファイル）、`CEL_FONT_DIR`（従来名のフォルダ）、OS標準の順です。
 - 任意の尺・発話数には `python3 produce.py preview --score story.tsv --cells layout.json` を使います。1発話につき1ショットを用意します。[別題材の手順](docs/production.md#別題材の画像を動かす)も参照してください。
 
 ## 作例『深海に降る、白い雪。』
