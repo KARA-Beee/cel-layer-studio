@@ -76,10 +76,12 @@ jobs:
           "$py" -c "import numpy, PIL; print(numpy.__version__, PIL.__version__)"
 
       - name: Verify vendored files
-        run: "$PY" verify_vendor.py
+        run: |
+          "$PY" verify_vendor.py
 
       - name: Unit tests
-        run: "$PY" -m unittest discover -s tests -v
+        run: |
+          "$PY" -m unittest discover -s tests -v
 
       - name: Preview and silent render
         run: |
